@@ -1,0 +1,110 @@
+{
+  "step": {
+    "sounds": [
+      "sharkwarrior:step"
+    ],
+    "subtitle": "subtitles.sharkwarrior.step"
+  },
+  "swim": {
+    "sounds": [
+      "sharkwarrior:swim"
+    ],
+    "subtitle": "subtitles.sharkwarrior.swim"
+  },
+  "breath": {
+    "sounds": [
+      "sharkwarrior:breath"
+    ],
+    "subtitle": "subtitles.sharkwarrior.breath"
+  },
+  "swing": {
+    "sounds": [
+      "sharkwarrior:swing"
+    ],
+    "subtitle": "subtitles.sharkwarrior.swing"
+  },
+  "hit_axe": {
+    "sounds": [
+      "sharkwarrior:hit_axe"
+    ],
+    "subtitle": "subtitles.sharkwarrior.hit_axe"
+  },
+  "charge_up": {
+    "sounds": [
+      "sharkwarrior:charge_up"
+    ],
+    "subtitle": "subtitles.sharkwarrior.charge_up"
+  },
+  "slam": {
+    "sounds": [
+      "sharkwarrior:slam"
+    ],
+    "subtitle": "subtitles.sharkwarrior.slam"
+  },
+  "shockwave": {
+    "sounds": [
+      "sharkwarrior:shockwave"
+    ],
+    "subtitle": "subtitles.sharkwarrior.shockwave"
+  },
+  "swish": {
+    "sounds": [
+      "sharkwarrior:swish"
+    ],
+    "subtitle": "subtitles.sharkwarrior.swish"
+  },
+  "whip": {
+    "sounds": [
+      "sharkwarrior:whip"
+    ],
+    "subtitle": "subtitles.sharkwarrior.whip"
+  },
+  "jaw_open": {
+    "sounds": [
+      "sharkwarrior:jaw_open"
+    ],
+    "subtitle": "subtitles.sharkwarrior.jaw_open"
+  },
+  "bite": {
+    "sounds": [
+      "sharkwarrior:bite"
+    ],
+    "subtitle": "subtitles.sharkwarrior.bite"
+  },
+  "guard": {
+    "sounds": [
+      "sharkwarrior:guard"
+    ],
+    "subtitle": "subtitles.sharkwarrior.guard"
+  },
+  "hurt": {
+    "sounds": [
+      "sharkwarrior:hurt"
+    ],
+    "subtitle": "subtitles.sharkwarrior.hurt"
+  },
+  "roar": {
+    "sounds": [
+      "sharkwarrior:roar"
+    ],
+    "subtitle": "subtitles.sharkwarrior.roar"
+  },
+  "roar_loud": {
+    "sounds": [
+      "sharkwarrior:roar_loud"
+    ],
+    "subtitle": "subtitles.sharkwarrior.roar_loud"
+  },
+  "death": {
+    "sounds": [
+      "sharkwarrior:death"
+    ],
+    "subtitle": "subtitles.sharkwarrior.death"
+  },
+  "ambient": {
+    "sounds": [
+      "sharkwarrior:ambient"
+    ],
+    "subtitle": "subtitles.sharkwarrior.ambient"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "entity.sharkwarrior.shark_warrior": "Guerreiro Tubarão de Coral",
+  "item.sharkwarrior.shark_warrior_spawn_egg": "Ovo de Spawn de Guerreiro Tubarão de Coral",
+  "subtitles.sharkwarrior.step": "Guerreiro Tubarão pisa",
+  "subtitles.sharkwarrior.swim": "Guerreiro Tubarão nada",
+  "subtitles.sharkwarrior.breath": "Guerreiro Tubarão respira",
+  "subtitles.sharkwarrior.swing": "Guerreiro Tubarão golpeia",
+  "subtitles.sharkwarrior.hit_axe": "Machado acerta",
+  "subtitles.sharkwarrior.charge_up": "Guerreiro Tubarão se prepara",
+  "subtitles.sharkwarrior.slam": "Pancada no chão",
+  "subtitles.sharkwarrior.shockwave": "Onda de choque",
+  "subtitles.sharkwarrior.swish": "Cauda corta a água",
+  "subtitles.sharkwarrior.whip": "Cauda chicoteia",
+  "subtitles.sharkwarrior.jaw_open": "Guerreiro Tubarão abre a mandíbula",
+  "subtitles.sharkwarrior.bite": "Guerreiro Tubarão morde",
+  "subtitles.sharkwarrior.guard": "Guerreiro Tubarão defende",
+  "subtitles.sharkwarrior.hurt": "Guerreiro Tubarão é ferido",
+  "subtitles.sharkwarrior.roar": "Guerreiro Tubarão ruge",
+  "subtitles.sharkwarrior.roar_loud": "Guerreiro Tubarão ruge alto",
+  "subtitles.sharkwarrior.death": "Guerreiro Tubarão morre",
+  "subtitles.sharkwarrior.ambient": "Guerreiro Tubarão rosna"
+}
