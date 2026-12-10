@@ -337,6 +337,89 @@ def fit_weapon(wr, wp, guess):
     return wr * lo, wp * lo, lo
 
 
+# instantes de impacto (s) = ticks de impacto do servidor / 20  (SharkWarriorEntity.Attack)
+IMPACTS = {"slash_h": [0.45], "slash_v": [0.50], "overhead": [0.90], "spin": [0.55, 0.75, 0.95],
+           "ground_slam": [0.95]}
+BLADE_PT = np.array([-28.0, 19.8, -11.0])      # ponto do eixo do cabo, junto da lâmina
+ROOT_PIVOT, BODY_PIVOT = np.zeros(3), np.array([0.0, 16.0, 0.0])
+roll_report = {}
+
+
+def blade_world(p, wr, wp):
+    q = apply_bone(BLADE_PT, W0, wr, wp)
+    q = apply_bone(q, BODY_PIVOT, p["body_r"], p["body_p"])
+    return apply_bone(q, ROOT_PIVOT, p["root_r"], p["root_p"])
+
+
+def frame_rot(p, wr_noroll):
+    """Orientação (no frame raiz) do osso da arma SEM a rotação de rolagem em torno do cabo."""
+    return Rm(p["root_r"]) @ Rm(p["body_r"]) @ Rm([0, wr_noroll[1], wr_noroll[2]])
+
+
+def edge_roll(frames, name, length):
+    """Gira o machado em volta do cabo para o FIO da lâmina ir na frente do movimento (em vez da face plana)."""
+    if name not in IMPACTS:
+        return None
+    dt = frames[1][0] - frames[0][0]
+    pos = np.array([blade_world(f[1], f[2], f[3]) for f in frames])
+    vel = np.gradient(pos, dt, axis=0)
+    thetas = []
+    for ti in IMPACTS[name]:
+        k0 = max(0, int(round((ti - 0.07) / dt)))
+        k1 = min(len(frames) - 1, int(round((ti + 0.03) / dt)))
+        vs = []
+        for k in range(k0, k1 + 1):
+            f = frames[k]
+            v = frame_rot(f[1], f[2]).T @ vel[k]       # velocidade no frame do osso da arma
+            vs.append(v)
+        v = np.mean(vs, axis=0)
+        n = np.hypot(v[1], v[2])
+        if n < 0.35 * np.linalg.norm(v) or n < 1e-6:
+            continue                                   # movimento ao longo do cabo (estocada): não precisa girar
+        alpha = math.atan2(-v[2], -v[1])               # direção "pendurada" da lâmina = direção do movimento
+        thetas.append(-math.degrees(alpha))
+    if not thetas:
+        return None
+    ang = math.degrees(math.atan2(np.mean([math.sin(math.radians(t)) for t in thetas]),
+                                  np.mean([math.cos(math.radians(t)) for t in thetas])))
+    first, last = min(IMPACTS[name]), max(IMPACTS[name])
+    up_end = max(0.12, first - 0.14)
+    down_start = min(length - 0.1, last + 0.12)
+    out = []
+    for f in frames:
+        t = f[0]
+        if t <= up_end:
+            w = ease(max(0.0, t / up_end))
+        elif t <= down_start:
+            w = 1.0
+        else:
+            w = 1.0 - ease(min(1.0, (t - down_start) / max(1e-6, length - down_start)))
+        out.append(ang * w)
+    roll_report[name] = round(ang)
+    return out
+
+
+def check_edge(frames, name):
+    """Mede, no instante do impacto, o ângulo entre a velocidade da lâmina e a face plana (deve ser ~90°)."""
+    dt = frames[1][0] - frames[0][0]
+    pos = np.array([blade_world(f[1], f[2], f[3]) for f in frames])
+    vel = np.gradient(pos, dt, axis=0)
+    res = []
+    for ti in IMPACTS[name]:
+        k = min(len(frames) - 1, int(round(ti / dt)))
+        f = frames[k]
+        Rt = frame_rot(f[1], f[2]) @ Rm([f[3][0] * 0 + f[2][0], 0, 0]) if False else None
+        R = Rm(f[1]["root_r"]) @ Rm(f[1]["body_r"]) @ Rm(f[2])
+        nrm = R @ np.array([0, 0, 1.0])
+        hang = R @ np.array([0, -1.0, 0])
+        v = vel[k]
+        sp = np.linalg.norm(v)
+        if sp < 1e-6:
+            continue
+        res.append((round(math.degrees(math.acos(abs(float(nrm @ v) / sp)))), round(float(hang @ v) / sp, 2), round(sp / 1.0)))
+    return res
+
+
 def sample(name, fn, length, loop):
     ts = list(np.arange(0, length + 1e-9, STEP))
     if abs(ts[-1] - length) > 1e-6:
@@ -357,29 +440,18 @@ def sample(name, fn, length, loop):
             v = [-v[0], v[1], v[2]]
         tracks.setdefault(bone, {}).setdefault(ch, []).append((t, [round(x, 3) + 0.0 for x in v]))
 
+    # ---- passo 1: poses + ajuste de alcance + IK dos braços
+    frames = []
     for t in ts:
         p = fn(t % length if (loop is True and t >= length) else t)
         wr, wp = p["weapon_r"], p["weapon_p"]
-        fit = (wr, wp)
         if use_ik:
-            fit = fit_weapon(wr, wp, guess)
-            if fit[2] < 0.999:
-                clipped.append(fit[2])
-            wr, wp = fit[0], fit[1]
-            p["weapon_r"], p["weapon_p"] = wr, wp
-        add("root", "rotation", t, p["root_r"]); add("root", "position", t, p["root_p"])
-        add("body", "rotation", t, p["body_r"]); add("body", "position", t, p["body_p"])
-        add("head", "rotation", t, p["head_r"]); add("jaw", "rotation", t, p["jaw_r"])
-        add("tail1", "rotation", t, p["tail1_r"]); add("tail2", "rotation", t, p["tail2_r"]); add("tail_fin", "rotation", t, p["tailfin_r"])
-        add("leg_R", "rotation", t, p["legR_r"]); add("leg_L", "rotation", t, p["legL_r"])
-        add("shin_R", "rotation", t, p["shinR_r"]); add("shin_L", "rotation", t, p["shinL_r"])
-        add("foot_R", "rotation", t, p["footR_r"]); add("foot_L", "rotation", t, p["footL_r"])
-        add("weapon", "rotation", t, wr); add("weapon", "position", t, wp)
-        add("coral_head", "rotation", t, p["coral_head_r"]); add("coral_back", "rotation", t, p["coral_back_r"])
-        add("chest_eyes", "scale", t, p["eyes_s"])
+            wr, wp, lam = fit_weapon(wr, wp, guess)
+            if lam < 0.999:
+                clipped.append(lam)
+        arms = {}
         for sg, s in ((1, "R"), (-1, "L")):
             if use_ik:
-                wr, wp = fit[0], fit[1]
                 tgt = grip_world(sg, wr, wp, Z3, Z3)
                 sh, el, err = arm_ik(sg, tgt, guess[sg], rest=([-62, 0, 0], -55))
                 max_err = max(max_err, err)
@@ -390,9 +462,35 @@ def sample(name, fn, length, loop):
                 prev_arm[sg] = cur
             else:
                 sh, el = p[f"arm{s}_r"], -20 if name == "death" else 0
+            arms[s] = (sh, el)
+        frames.append((t, p, np.array(wr, float), np.array(wp, float), arms))
+
+    # ---- passo 2: rolagem do machado em torno do cabo -> fio na frente do golpe
+    rolls = edge_roll(frames, name, length) if use_ik else None
+    if rolls is not None:
+        frames = [(t, p, wr + np.array([r, 0, 0]), wp, arms) for (t, p, wr, wp, arms), r in zip(frames, rolls)]
+        edge_report[name] = check_edge(frames, name)
+
+    # ---- passo 3: emite as trilhas
+    for t, p, wr, wp, arms in frames:
+        add("root", "rotation", t, p["root_r"]); add("root", "position", t, p["root_p"])
+        add("body", "rotation", t, p["body_r"]); add("body", "position", t, p["body_p"])
+        add("head", "rotation", t, p["head_r"]); add("jaw", "rotation", t, p["jaw_r"])
+        add("tail1", "rotation", t, p["tail1_r"]); add("tail2", "rotation", t, p["tail2_r"]); add("tail_fin", "rotation", t, p["tailfin_r"])
+        add("leg_R", "rotation", t, p["legR_r"]); add("leg_L", "rotation", t, p["legL_r"])
+        add("shin_R", "rotation", t, p["shinR_r"]); add("shin_L", "rotation", t, p["shinL_r"])
+        add("foot_R", "rotation", t, p["footR_r"]); add("foot_L", "rotation", t, p["footL_r"])
+        add("weapon", "rotation", t, wr); add("weapon", "position", t, wp)
+        add("coral_head", "rotation", t, p["coral_head_r"]); add("coral_back", "rotation", t, p["coral_back_r"])
+        add("chest_eyes", "scale", t, p["eyes_s"])
+        for s in ("R", "L"):
+            sh, el = arms[s]
             add(f"arm_{s}", "rotation", t, sh)
             add(f"forearm_{s}", "rotation", t, [el, 0, 0])
     return tracks, (max_err, jump[0])
+
+
+edge_report = {}
 
 
 def tracks_to_json(tracks):
@@ -436,4 +534,6 @@ import os
 os.makedirs(OUT, exist_ok=True)
 json.dump({"format_version": "1.8.0", "animations": anims}, open(f"{OUT}/shark_warrior.animation.json", "w"))
 print("erro IK máximo por animação (px):", report)
+print("rolagem do machado (graus):",roll_report)
+print("fio na frente do golpe [ângulo vel×face (90=ideal), vel·lâmina (+=fio à frente), velocidade]:",edge_report)
 print("bytes:", os.path.getsize(f"{OUT}/shark_warrior.animation.json"))

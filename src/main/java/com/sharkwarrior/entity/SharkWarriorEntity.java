@@ -76,7 +76,7 @@ public class SharkWarriorEntity extends Monster implements GeoEntity {
         SLASH_H("slash_h", 22, new int[]{9}, 0, 4.6, 30, 24, 1.0f, false),
         SLASH_V("slash_v", 24, new int[]{10}, 0, 4.6, 26, 28, 1.1f, false),
         OVERHEAD("overhead", 36, new int[]{18}, 1.5, 5.5, 16, 70, 1.7f, false),
-        SPIN("spin", 34, new int[]{11, 15, 19, 23}, 0, 5.0, 12, 110, 0.6f, false),
+        SPIN("spin", 34, new int[]{11, 15, 19}, 0, 5.0, 12, 110, 0.6f, false),
         THRUST("thrust", 25, new int[]{10}, 3.0, 8.0, 22, 60, 1.3f, false),
         TAIL_WHIP("tail_whip", 21, new int[]{10}, 0, 4.0, 10, 70, 0.9f, false),
         BITE("bite", 21, new int[]{8}, 0, 3.4, 18, 50, 1.25f, false),
